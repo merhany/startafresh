@@ -1,6 +1,234 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="자산 계산기"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>자산 손익 계산기</title><style>
-:root{color-scheme:dark;--bg:#101827;--card:#1b2738;--muted:#9cadc2;--text:#f5f7fb;--green:#54d6a0;--red:#ff7884;--blue:#83b7ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#293b59,var(--bg) 62%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100svh;padding:calc(24px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}.wrap{max-width:480px;margin:auto}.eyebrow{color:var(--blue);font-weight:700;font-size:13px;letter-spacing:.08em}.title{font-size:29px;margin:8px 0 5px}.sub{margin:0 0 25px;color:var(--muted);font-size:14px}.field-label{display:block;font-size:14px;color:#c5d0df;margin-bottom:9px}.entry{display:flex;align-items:center;background:var(--card);border:1px solid #34445a;border-radius:16px;padding:0 16px;height:60px;margin-bottom:14px}.entry input{width:100%;background:none;border:0;outline:0;color:var(--text);font-size:22px;font-weight:700}.entry span{color:var(--muted);font-size:18px}.button{width:100%;border:0;border-radius:15px;padding:17px;background:#79aefa;color:#102038;font-size:17px;font-weight:800;margin:2px 0 21px;cursor:pointer}.cards{display:grid;gap:12px}.card{background:linear-gradient(145deg,#202e43,#192536);border:1px solid #2b3b51;border-radius:17px;padding:18px}.card-title{font-size:13px;color:var(--muted);margin-bottom:12px}.amount{font-size:27px;font-weight:800;letter-spacing:-.03em}.percent{font-size:15px;font-weight:700;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}.neutral{color:var(--muted)}.divider{height:1px;background:#34445a;margin:15px 0}.mini{color:var(--muted);font-size:13px}.history{margin-top:16px;color:var(--muted);font-size:12px;text-align:center}.hint{margin:18px 2px 0;color:#9cadc2;font-size:12px;line-height:1.6;text-align:center}.settings{margin-top:22px;border:1px solid #34445a;border-radius:15px;background:#182436;padding:15px}.settings summary{font-weight:700;cursor:pointer}.setting-row{margin-top:14px}.setting-row input{width:100%;background:#101827;border:1px solid #34445a;border-radius:10px;color:var(--text);padding:12px;font-size:17px}.setting-button{width:100%;padding:13px;margin-top:14px;border:0;border-radius:11px;background:#344b68;color:white;font-weight:700;font-size:15px}button:active{transform:scale(.99)}
-</style></head><body><main class="wrap"><div class="eyebrow">MY PORTFOLIO</div><h1 class="title">자산 손익 계산기</h1><p class="sub">현재 자산을 입력하면 손익과 변동을 계산해요.</p><label class="field-label" for="asset">현재 자산</label><div class="entry"><input id="asset" type="text" inputmode="numeric" autocomplete="off" aria-label="현재 자산" value=""><span>원</span></div><button class="button" id="calc">손익 계산하기</button><section class="cards" aria-live="polite"><article class="card"><div class="card-title">원금 대비 손익</div><div class="amount" id="pnl">—</div><div class="percent" id="pnlPct">—</div><div class="divider"></div><div class="mini">초기 원금 설정 필요</div></article><article class="card"><div class="card-title">직전 자산 대비 증감</div><div class="amount" id="change">—</div><div class="percent" id="changePct">—</div><div class="divider"></div><div class="mini" id="baselineText">직전 기준 설정 필요</div></article></section><div class="history" id="saved">직전 기준은 이 기기에 자동 저장됩니다.</div><p class="hint">계산할 때 입력한 자산이 다음 계산의 직전 기준으로 저장돼요.</p><details class="settings" open><summary>초기 금액 설정</summary><div class="setting-row"><label class="field-label" for="currentSetting">현재 자산 기본값</label><input id="currentSetting" inputmode="numeric" value=""></div><div class="setting-row"><label class="field-label" for="principalSetting">원금</label><input id="principalSetting" inputmode="numeric" value=""></div><div class="setting-row"><label class="field-label" for="previousSetting">직전 자산 기준</label><input id="previousSetting" inputmode="numeric" value=""></div><button class="setting-button" id="saveSettings">설정 저장 및 계산</button></details></main><script>
-(()=>{const KEY='asset-calculator-settings-v1',input=document.querySelector('#asset'),currentSetting=document.querySelector('#currentSetting'),principalInput=document.querySelector('#principalSetting'),previousInput=document.querySelector('#previousSetting');let settings={principal:0,previous:0,current:0};try{settings={...settings,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}if(settings.current)input.value=Number(settings.current).toLocaleString('ko-KR');currentSetting.value=settings.current?Number(settings.current).toLocaleString('ko-KR'):'';principalInput.value=settings.principal?Number(settings.principal).toLocaleString('ko-KR'):'';previousInput.value=settings.previous?Number(settings.previous).toLocaleString('ko-KR'):'';const fmt=n=>Math.round(n).toLocaleString('ko-KR'),signed=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n))+'원',number=e=>Number(e.value.replace(/[^0-9]/g,''));function paint(save=true){const current=number(input),principal=Number(settings.principal),previous=Number(settings.previous);if(!Number.isFinite(current)||current<0||!Number.isFinite(principal)||principal<=0||!Number.isFinite(previous)||previous<0)return;const pnl=current-principal,delta=current-previous;document.querySelector('#pnl').textContent=signed(pnl);document.querySelector('#pnlPct').textContent=(pnl>0?'+':pnl<0?'−':'')+Math.abs(pnl/principal*100).toFixed(2)+'%';document.querySelector('#change').textContent=signed(delta);document.querySelector('#changePct').textContent=(delta>0?'+':delta<0?'−':'')+Math.abs(previous?delta/previous*100:0).toFixed(2)+'%';for(const [id,n] of [['pnl',pnl],['pnlPct',pnl],['change',delta],['changePct',delta]]){const el=document.getElementById(id);el.className=(n>0?'green':n<0?'red':'neutral')+(id.endsWith('Pct')?' percent':' amount')}document.querySelector('.mini').textContent='초기 원금 '+fmt(principal)+'원';document.querySelector('#baselineText').textContent='직전 기준 '+fmt(previous)+'원';if(save){settings.previous=current;settings.current=current;currentSetting.value=fmt(current);previousInput.value=fmt(current);try{localStorage.setItem(KEY,JSON.stringify(settings));document.querySelector('#saved').textContent='방금 계산한 자산을 다음 직전 기준으로 저장했어요.'}catch{document.querySelector('#saved').textContent='브라우저 저장 기능을 사용할 수 없습니다.'}}}document.querySelector('#calc').addEventListener('click',()=>paint(true));document.querySelector('#saveSettings').addEventListener('click',()=>{const principal=number(principalInput),previous=number(previousInput),current=number(currentSetting);if(!principal){document.querySelector('#saved').textContent='원금은 0보다 큰 금액으로 입력해 주세요.';return}settings={principal,previous,current};input.value=current.toLocaleString('ko-KR');try{localStorage.setItem(KEY,JSON.stringify(settings))}catch{}paint(true);document.querySelector('#saved').textContent='초기 금액을 저장했고 현재 자산을 다음 직전 기준으로 저장했어요.'});input.addEventListener('keydown',e=>{if(e.key==='Enter')paint(true)});if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));paint(false)})();
-</script></body></html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="자산 계산기">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>자산 손익 계산기</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101827;--card:#1b2738;--muted:#9cadc2;--text:#f5f7fb;--green:#54d6a0;--red:#ff7884;--blue:#83b7ff}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 50% -20%,#293b59,var(--bg) 62%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100svh;padding:calc(24px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+    .wrap{max-width:480px;margin:auto}.eyebrow{color:var(--blue);font-weight:700;font-size:13px;letter-spacing:.08em}.title{font-size:29px;margin:8px 0 5px}.sub{margin:0 0 25px;color:var(--muted);font-size:14px}
+    .field-label{display:block;font-size:14px;color:#c5d0df;margin-bottom:9px}.entry{display:flex;align-items:center;background:var(--card);border:1px solid #34445a;border-radius:16px;padding:0 16px;height:60px;margin-bottom:14px}.entry input{width:100%;background:none;border:0;outline:0;color:var(--text);font-size:22px;font-weight:700}.entry span{color:var(--muted);font-size:18px}
+    button{cursor:pointer}button:active{transform:scale(.99)}.button{width:100%;border:0;border-radius:15px;padding:17px;background:#79aefa;color:#102038;font-size:17px;font-weight:800;margin:2px 0 21px}.cards{display:grid;gap:12px}.card{background:linear-gradient(145deg,#202e43,#192536);border:1px solid #2b3b51;border-radius:17px;padding:18px}.card-title{font-size:13px;color:var(--muted);margin-bottom:12px}.amount{font-size:27px;font-weight:800;letter-spacing:-.03em}.percent{font-size:15px;font-weight:700;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}.neutral{color:var(--muted)}.divider{height:1px;background:#34445a;margin:15px 0}.mini{color:var(--muted);font-size:13px}
+    .history{margin-top:16px;color:var(--muted);font-size:12px;text-align:center;min-height:18px}.hint{margin:18px 2px 0;color:#9cadc2;font-size:12px;line-height:1.6;text-align:center}
+    .settings,.sync-panel{margin-top:22px;border:1px solid #34445a;border-radius:15px;background:#182436;padding:15px}.settings summary,.sync-title{font-weight:700;cursor:pointer}.setting-row{margin-top:14px}.setting-row input,.email-input{width:100%;background:#101827;border:1px solid #34445a;border-radius:10px;color:var(--text);padding:12px;font-size:17px}.setting-button,.sync-button{width:100%;padding:13px;margin-top:14px;border:0;border-radius:11px;background:#344b68;color:white;font-weight:700;font-size:15px}.sync-panel{margin-bottom:14px}.sync-copy{color:var(--muted);font-size:13px;line-height:1.55;margin:9px 0 14px}.sync-status{color:#c5d0df;font-size:13px;line-height:1.5;min-height:19px;margin-top:12px}.sync-user{font-size:13px;color:var(--blue);margin-top:12px;word-break:break-word}.sync-button:disabled{opacity:.5;cursor:not-allowed}.sync-button.secondary{background:#26364b}.sync-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sync-actions .sync-button{margin-top:0}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="eyebrow">MY PORTFOLIO</div>
+    <h1 class="title">자산 손익 계산기</h1>
+    <p class="sub">현재 자산을 입력하면 손익과 변동을 계산해요.</p>
+    <label class="field-label" for="asset">현재 자산</label>
+    <div class="entry"><input id="asset" type="text" inputmode="numeric" autocomplete="off" aria-label="현재 자산"><span>원</span></div>
+    <button class="button" id="calc">손익 계산하기</button>
+    <section class="cards" aria-live="polite">
+      <article class="card"><div class="card-title">원금 대비 손익</div><div class="amount" id="pnl">—</div><div class="percent" id="pnlPct">—</div><div class="divider"></div><div class="mini">초기 원금 설정 필요</div></article>
+      <article class="card"><div class="card-title">직전 자산 대비 증감</div><div class="amount" id="change">—</div><div class="percent" id="changePct">—</div><div class="divider"></div><div class="mini" id="baselineText">직전 기준 설정 필요</div></article>
+    </section>
+    <div class="history" id="saved" role="status">금액은 이 기기에 저장됩니다.</div>
+    <p class="hint">계산할 때 입력한 자산이 다음 계산의 직전 기준으로 저장돼요.</p>
+    <details class="settings" open>
+      <summary>초기 금액 설정</summary>
+      <div class="setting-row"><label class="field-label" for="currentSetting">현재 자산 기본값</label><input id="currentSetting" inputmode="numeric"></div>
+      <div class="setting-row"><label class="field-label" for="principalSetting">원금</label><input id="principalSetting" inputmode="numeric"></div>
+      <div class="setting-row"><label class="field-label" for="previousSetting">직전 자산 기준</label><input id="previousSetting" inputmode="numeric"></div>
+      <button class="setting-button" id="saveSettings">설정 저장 및 계산</button>
+    </details>
+    <section class="sync-panel" aria-labelledby="syncHeading">
+      <div class="sync-title" id="syncHeading">맥북·아이폰 공유</div>
+      <p class="sync-copy">처음 연결한 기기의 금액을 공유 기준으로 저장해요. 이후 같은 이메일로 연결한 맥북·아이폰에서 계산할 때마다 자동으로 함께 저장돼요.</p>
+      <div id="signedOut">
+        <label class="field-label" for="email">이메일</label>
+        <input class="email-input" id="email" type="email" autocomplete="email" placeholder="name@example.com">
+        <button class="sync-button" id="sendLink">로그인 링크 보내기</button>
+      </div>
+      <div id="signedIn" hidden>
+        <div class="sync-user" id="accountEmail"></div>
+        <div class="sync-actions"><button class="sync-button secondary" id="syncNow">지금 동기화</button><button class="sync-button secondary" id="signOut">로그아웃</button></div>
+      </div>
+      <div class="sync-status" id="syncStatus" role="status" aria-live="polite">동기화 연결을 준비 중이에요.</div>
+    </section>
+  </main>
+  <script src="./supabase-config.js"></script>
+  <script type="module">
+    const STORAGE_KEY = 'asset-calculator-settings-v1';
+    const config = window.SUPABASE_CONFIG || {};
+    const input = document.querySelector('#asset');
+    const currentSetting = document.querySelector('#currentSetting');
+    const principalInput = document.querySelector('#principalSetting');
+    const previousInput = document.querySelector('#previousSetting');
+    const status = document.querySelector('#saved');
+    const syncStatus = document.querySelector('#syncStatus');
+    const signedOut = document.querySelector('#signedOut');
+    const signedIn = document.querySelector('#signedIn');
+    let settings = {principal:0, previous:0, current:0, modifiedAt:null};
+    let supabase = null;
+    let session = null;
+    let cloudWrites = Promise.resolve();
+    try { settings = {...settings, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')}; } catch {}
+    const fmt = n => Math.round(n).toLocaleString('ko-KR');
+    const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n)) + '원';
+    const number = el => Number(String(el.value).replace(/[^0-9]/g, ''));
+    const validSettings = value => Number(value.principal) > 0 && Number(value.current) >= 0 && Number(value.previous) >= 0;
+    const showValues = () => {
+      input.value = settings.current ? fmt(Number(settings.current)) : '';
+      currentSetting.value = settings.current ? fmt(Number(settings.current)) : '';
+      principalInput.value = settings.principal ? fmt(Number(settings.principal)) : '';
+      previousInput.value = settings.previous ? fmt(Number(settings.previous)) : '';
+    };
+    const saveLocal = () => {
+      settings.modifiedAt = new Date().toISOString();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch {}
+    };
+    showValues();
+    function paint(save = true) {
+      const current = number(input), principal = Number(settings.principal), previous = Number(settings.previous);
+      if (!Number.isFinite(current) || current < 0 || !Number.isFinite(principal) || principal <= 0 || !Number.isFinite(previous) || previous < 0) return;
+      const pnl = current - principal, delta = current - previous;
+      document.querySelector('#pnl').textContent = signed(pnl);
+      document.querySelector('#pnlPct').textContent = (pnl > 0 ? '+' : pnl < 0 ? '−' : '') + Math.abs(pnl / principal * 100).toFixed(2) + '%';
+      document.querySelector('#change').textContent = signed(delta);
+      document.querySelector('#changePct').textContent = (delta > 0 ? '+' : delta < 0 ? '−' : '') + Math.abs(previous ? delta / previous * 100 : 0).toFixed(2) + '%';
+      for (const [id, value] of [['pnl',pnl],['pnlPct',pnl],['change',delta],['changePct',delta]]) {
+        const el = document.getElementById(id);
+        el.className = (value > 0 ? 'green' : value < 0 ? 'red' : 'neutral') + (id.endsWith('Pct') ? ' percent' : ' amount');
+      }
+      document.querySelector('.mini').textContent = '초기 원금 ' + fmt(principal) + '원';
+      document.querySelector('#baselineText').textContent = '직전 기준 ' + fmt(previous) + '원';
+      if (save) {
+        settings.previous = current;
+        settings.current = current;
+        showValues();
+        saveLocal();
+        status.textContent = '계산한 자산을 다음 직전 기준으로 저장했어요.';
+        queueCloudSave();
+      }
+    }
+    document.querySelector('#calc').addEventListener('click', () => paint(true));
+    document.querySelector('#saveSettings').addEventListener('click', () => {
+      const principal = number(principalInput), previous = number(previousInput), current = number(currentSetting);
+      if (!principal) { status.textContent = '원금은 0보다 큰 금액으로 입력해 주세요.'; return; }
+      settings = {...settings, principal, previous, current};
+      input.value = current ? fmt(current) : '';
+      paint(true);
+      status.textContent = '초기 금액을 저장했어요.';
+    });
+    input.addEventListener('keydown', event => { if (event.key === 'Enter') paint(true); });
+    paint(false);
+    function hasCloudConfig() { return Boolean(config.url && config.anonKey); }
+    function setSignedIn(currentSession) {
+      session = currentSession;
+      signedOut.hidden = Boolean(session);
+      signedIn.hidden = !session;
+      document.querySelector('#accountEmail').textContent = session ? session.user.email : '';
+    }
+    async function getClient() {
+      if (!hasCloudConfig()) throw new Error('연결 설정이 아직 끝나지 않았어요.');
+      if (!supabase) {
+        const {createClient} = await import('https://esm.sh/@supabase/supabase-js@2');
+        supabase = createClient(config.url, config.anonKey, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}});
+        supabase.auth.onAuthStateChange((event, newSession) => {
+          setTimeout(() => {
+            setSignedIn(newSession);
+            if (newSession) syncFromCloud(newSession);
+            else if (event === 'SIGNED_OUT') syncStatus.textContent = '로그아웃했어요. 저장된 값은 이 기기에 남아 있어요.';
+          }, 0);
+        });
+      }
+      return supabase;
+    }
+    function cloudPayload(userId) {
+      return {user_id:userId, principal:Number(settings.principal), current_asset:Number(settings.current), previous_asset:Number(settings.previous), client_updated_at:settings.modifiedAt || new Date().toISOString()};
+    }
+    function queueCloudSave() {
+      if (!session || !validSettings(settings)) return;
+      const payload = cloudPayload(session.user.id), userSession = session;
+      cloudWrites = cloudWrites.catch(() => {}).then(async () => {
+        const client = await getClient();
+        syncStatus.textContent = '공유 저장 중…';
+        const {error} = await client.from('calculator_state').upsert(payload, {onConflict:'user_id'});
+        if (error) throw error;
+        if (session && session.user.id === userSession.user.id) syncStatus.textContent = '맥북·아이폰에 공유했어요. 방금 저장됨';
+      }).catch(error => {
+        console.error(error);
+        syncStatus.textContent = '공유 저장에 실패했어요. DB 연결 설정을 확인해 주세요.';
+      });
+    }
+    async function syncFromCloud(currentSession) {
+      try {
+        const client = await getClient();
+        const {data, error} = await client.from('calculator_state').select('principal,current_asset,previous_asset,client_updated_at').eq('user_id', currentSession.user.id).maybeSingle();
+        if (error) throw error;
+        if (!data) {
+          if (validSettings(settings)) {
+            queueCloudSave();
+            syncStatus.textContent = '이 기기의 금액을 처음 공유 저장했어요.';
+          } else syncStatus.textContent = '초기 금액을 설정한 뒤 계산하면 두 기기에 공유돼요.';
+          return;
+        }
+        const localTime = settings.modifiedAt ? Date.parse(settings.modifiedAt) : 0;
+        const cloudTime = Date.parse(data.client_updated_at || '');
+        if (validSettings(settings) && localTime > cloudTime) {
+          queueCloudSave();
+          syncStatus.textContent = '이 기기에서 바뀐 금액을 공유 저장했어요.';
+          return;
+        }
+        settings = {principal:Number(data.principal), current:Number(data.current_asset), previous:Number(data.previous_asset), modifiedAt:data.client_updated_at};
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch {}
+        showValues();
+        paint(false);
+        syncStatus.textContent = '공유된 금액을 불러왔어요. 계산할 때마다 두 기기에 저장돼요.';
+      } catch (error) {
+        console.error(error);
+        syncStatus.textContent = 'DB 표 설정이 필요하거나 연결에 실패했어요. 잠시 후 다시 시도해 주세요.';
+      }
+    }
+    document.querySelector('#sendLink').addEventListener('click', async () => {
+      const email = document.querySelector('#email').value.trim();
+      if (!email) { syncStatus.textContent = '이메일 주소를 입력해 주세요.'; return; }
+      try {
+        const client = await getClient();
+        const redirectTo = new URL('./', location.href).href;
+        const {error} = await client.auth.signInWithOtp({email, options:{emailRedirectTo:redirectTo, shouldCreateUser:true}});
+        if (error) throw error;
+        syncStatus.textContent = '이메일로 로그인 링크를 보냈어요. 메일에서 링크를 눌러 연결해 주세요.';
+      } catch (error) {
+        console.error(error);
+        syncStatus.textContent = hasCloudConfig() ? '로그인 링크를 보내지 못했어요. 잠시 후 다시 시도해 주세요.' : '동기화 서버 연결 설정이 아직 끝나지 않았어요.';
+      }
+    });
+    document.querySelector('#syncNow').addEventListener('click', () => { if (session) syncFromCloud(session); });
+    window.addEventListener('focus', () => { if (session) syncFromCloud(session); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && session) syncFromCloud(session); });
+    document.querySelector('#signOut').addEventListener('click', async () => {
+      if (!supabase) return;
+      const {error} = await supabase.auth.signOut();
+      if (error) syncStatus.textContent = '로그아웃하지 못했어요.';
+    });
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+    if (hasCloudConfig()) {
+      getClient().then(async client => {
+        const {data, error} = await client.auth.getSession();
+        if (error) throw error;
+        setSignedIn(data.session);
+        if (data.session) await syncFromCloud(data.session);
+        else syncStatus.textContent = '같은 이메일 계정으로 연결하면 두 기기에서 함께 쓸 수 있어요.';
+      }).catch(error => {
+        console.error(error);
+        syncStatus.textContent = '동기화 서비스를 연결하지 못했어요.';
+      });
+    } else {
+      document.querySelector('#sendLink').disabled = true;
+      syncStatus.textContent = '비공개 동기화 서버 연결을 마무리하는 중이에요.';
+    }
+  </script>
+</body>
+</html>
