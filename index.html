@@ -49,6 +49,11 @@
         <label class="field-label" for="email">이메일</label>
         <input class="email-input" id="email" type="email" autocomplete="email" placeholder="name@example.com">
         <button class="sync-button" id="sendLink">로그인 링크 보내기</button>
+        <div id="linkSignIn" hidden>
+          <p class="sync-copy">메일에서 로그인 링크를 길게 눌러 복사한 뒤, 여기에 붙여넣고 연결해 주세요. 링크를 직접 열면 다른 앱에 로그인될 수 있어요.</p>
+          <input class="email-input" id="authLink" type="url" autocomplete="off" placeholder="복사한 로그인 링크 붙여넣기">
+          <button class="sync-button" id="finishSignIn">이 기기 연결 완료</button>
+        </div>
       </div>
       <div id="signedIn" hidden>
         <div class="sync-user" id="accountEmail"></div>
@@ -204,10 +209,42 @@
         const redirectTo = new URL('./', location.href).href;
         const {error} = await client.auth.signInWithOtp({email, options:{emailRedirectTo:redirectTo, shouldCreateUser:true}});
         if (error) throw error;
-        syncStatus.textContent = '이메일로 로그인 링크를 보냈어요. 메일에서 링크를 눌러 연결해 주세요.';
+        document.querySelector('#linkSignIn').hidden = false;
+        syncStatus.textContent = '이메일로 링크를 보냈어요. 링크를 열지 말고 복사해 앱에 붙여넣어 주세요.';
       } catch (error) {
         console.error(error);
         syncStatus.textContent = hasCloudConfig() ? '로그인 링크를 보내지 못했어요. 잠시 후 다시 시도해 주세요.' : '동기화 서버 연결 설정이 아직 끝나지 않았어요.';
+      }
+    });
+    document.querySelector('#finishSignIn').addEventListener('click', async () => {
+      const pasted = document.querySelector('#authLink').value.trim();
+      if (!pasted) { syncStatus.textContent = '메일에서 로그인 링크를 복사해 여기에 붙여넣어 주세요.'; return; }
+      try {
+        const client = await getClient();
+        const url = new URL(pasted);
+        const projectHost = new URL(config.url).hostname;
+        if (url.hostname !== projectHost && url.hostname !== location.hostname) throw new Error('Unexpected sign-in link host');
+        const tokenHash = url.searchParams.get('token_hash') || url.searchParams.get('token');
+        let result;
+        if (tokenHash) {
+          const allowedTypes = new Set(['signup','magiclink','email','invite']);
+          const type = url.searchParams.get('type') || 'magiclink';
+          if (!allowedTypes.has(type)) throw new Error('Unsupported sign-in link type');
+          result = await client.auth.verifyOtp({token_hash:tokenHash, type});
+        } else {
+          const hash = new URLSearchParams(url.hash.replace(/^#/,''));
+          const accessToken = hash.get('access_token'), refreshToken = hash.get('refresh_token');
+          if (!accessToken || !refreshToken) throw new Error('The original email link is required');
+          result = await client.auth.setSession({access_token:accessToken, refresh_token:refreshToken});
+        }
+        if (result.error) throw result.error;
+        document.querySelector('#authLink').value = '';
+        document.querySelector('#linkSignIn').hidden = true;
+        setSignedIn(result.data.session);
+        await syncFromCloud(result.data.session);
+      } catch (error) {
+        console.error(error);
+        syncStatus.textContent = '링크를 연결하지 못했어요. 이메일에서 링크를 복사해 다시 붙여넣어 주세요. 만료됐다면 로그인 링크를 다시 보내면 돼요.';
       }
     });
     document.querySelector('#syncNow').addEventListener('click', () => { if (session) syncFromCloud(session); });
