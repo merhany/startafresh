@@ -33,7 +33,7 @@
       <article class="card"><div class="card-title">원금 대비 손익</div><div class="amount" id="pnl">—</div><div class="percent" id="pnlPct">—</div><div class="divider"></div><div class="mini">초기 원금 설정 필요</div></article>
       <article class="card"><div class="card-title">직전 자산 대비 증감</div><div class="amount" id="change">—</div><div class="percent" id="changePct">—</div><div class="divider"></div><div class="mini" id="baselineText">직전 기준 설정 필요</div></article>
     </section>
-    <div class="history" id="saved" role="status">금액은 이 기기에 저장됩니다.</div>
+    <div class="history" id="saved" role="status">계산한 자산은 이 기기에도 저장됩니다.</div>
     <p class="hint">계산할 때 입력한 자산이 다음 계산의 직전 기준으로 저장돼요.</p>
     <details class="settings" open>
       <summary>초기 금액 설정</summary>
@@ -44,7 +44,7 @@
     </details>
     <section class="sync-panel" aria-labelledby="syncHeading">
       <div class="sync-title" id="syncHeading">맥북·아이폰 공유</div>
-      <p class="sync-copy">처음 연결한 기기의 금액을 공유 기준으로 저장해요. 이후 같은 이메일로 연결한 맥북·아이폰에서 계산할 때마다 자동으로 함께 저장돼요.</p>
+      <p class="sync-copy">처음 연결한 기기의 금액을 공유 기준으로 저장해요. 다음 기기는 그 값을 불러오고, 이후 계산은 같은 이메일 계정에 자동으로 저장돼요.</p>
       <div id="signedOut">
         <label class="field-label" for="email">이메일</label>
         <input class="email-input" id="email" type="email" autocomplete="email" placeholder="name@example.com">
@@ -168,20 +168,25 @@
         const {data, error} = await client.from('calculator_state').select('principal,current_asset,previous_asset,client_updated_at').eq('user_id', currentSession.user.id).maybeSingle();
         if (error) throw error;
         if (!data) {
+          settings.cloudUserId = currentSession.user.id;
           if (validSettings(settings)) {
+            saveLocal();
             queueCloudSave();
             syncStatus.textContent = '이 기기의 금액을 처음 공유 저장했어요.';
-          } else syncStatus.textContent = '초기 금액을 설정한 뒤 계산하면 두 기기에 공유돼요.';
+          } else {
+            saveLocal();
+            syncStatus.textContent = '초기 금액을 설정한 뒤 계산하면 두 기기에 공유돼요.';
+          }
           return;
         }
         const localTime = settings.modifiedAt ? Date.parse(settings.modifiedAt) : 0;
         const cloudTime = Date.parse(data.client_updated_at || '');
-        if (validSettings(settings) && localTime > cloudTime) {
+        if (settings.cloudUserId === currentSession.user.id && validSettings(settings) && localTime > cloudTime) {
           queueCloudSave();
           syncStatus.textContent = '이 기기에서 바뀐 금액을 공유 저장했어요.';
           return;
         }
-        settings = {principal:Number(data.principal), current:Number(data.current_asset), previous:Number(data.previous_asset), modifiedAt:data.client_updated_at};
+        settings = {principal:Number(data.principal), current:Number(data.current_asset), previous:Number(data.previous_asset), modifiedAt:data.client_updated_at, cloudUserId:currentSession.user.id};
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch {}
         showValues();
         paint(false);
