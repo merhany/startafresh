@@ -44,7 +44,7 @@
     </details>
     <section class="sync-panel" aria-labelledby="syncHeading">
       <div class="sync-title" id="syncHeading">맥북·아이폰 공유</div>
-      <p class="sync-copy">각 기기에서 같은 이메일로 한 번씩 연결하면 금액을 함께 써요. 연결 뒤 계산한 값은 계정에 자동 저장돼요.</p>
+      <p class="sync-copy">각 기기를 같은 이메일로 한 번씩 연결해 주세요. 처음 연결할 때 더 최근에 저장된 금액을 공유 기준으로 사용하고, 이후 계산한 값은 자동 저장돼요.</p>
       <div id="signedOut">
         <label class="field-label" for="email">이메일</label>
         <input class="email-input" id="email" type="email" autocomplete="email" placeholder="name@example.com">
@@ -193,7 +193,10 @@
         }
         const localTime = settings.modifiedAt ? Date.parse(settings.modifiedAt) : 0;
         const cloudTime = Date.parse(data.client_updated_at || '');
-        if (settings.cloudUserId === currentSession.user.id && validSettings(settings) && localTime > cloudTime) {
+        const localIsNewer = validSettings(settings) && localTime > 0 && (!Number.isFinite(cloudTime) || localTime > cloudTime);
+        if (localIsNewer) {
+          settings.cloudUserId = currentSession.user.id;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch {}
           await queueCloudSave();
           return;
         }
