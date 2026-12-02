@@ -18,7 +18,7 @@
     .field-label{display:block;font-size:14px;color:#c5d0df;margin-bottom:9px}.entry{display:flex;align-items:center;background:var(--card);border:1px solid #34445a;border-radius:16px;padding:0 16px;height:60px;margin-bottom:14px}.entry input{width:100%;background:none;border:0;outline:0;color:var(--text);font-size:22px;font-weight:700}.entry span{color:var(--muted);font-size:18px}
     button{cursor:pointer}button:active{transform:scale(.99)}.button{width:100%;border:0;border-radius:15px;padding:17px;background:#79aefa;color:#102038;font-size:17px;font-weight:800;margin:2px 0 21px}.cards{display:grid;gap:12px}.card{background:linear-gradient(145deg,#202e43,#192536);border:1px solid #2b3b51;border-radius:17px;padding:18px}.card-title{font-size:13px;color:var(--muted);margin-bottom:12px}.amount{font-size:27px;font-weight:800;letter-spacing:-.03em}.percent{font-size:15px;font-weight:700;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}.neutral{color:var(--muted)}.divider{height:1px;background:#34445a;margin:15px 0}.mini{color:var(--muted);font-size:13px}
     .history{margin-top:16px;color:var(--muted);font-size:12px;text-align:center;min-height:18px}.hint{margin:18px 2px 0;color:#9cadc2;font-size:12px;line-height:1.6;text-align:center}
-    .settings,.sync-panel{margin-top:22px;border:1px solid #34445a;border-radius:15px;background:#182436;padding:15px}.settings summary,.sync-title{font-weight:700;cursor:pointer}.setting-row{margin-top:14px}.setting-row input,.email-input{width:100%;background:#101827;border:1px solid #34445a;border-radius:10px;color:var(--text);padding:12px;font-size:17px}.setting-button,.sync-button{width:100%;padding:13px;margin-top:14px;border:0;border-radius:11px;background:#344b68;color:white;font-weight:700;font-size:15px}.sync-panel{margin-bottom:14px}.sync-copy{color:var(--muted);font-size:13px;line-height:1.55;margin:9px 0 14px}.sync-status{color:#c5d0df;font-size:13px;line-height:1.5;min-height:19px;margin-top:12px}.sync-user{font-size:13px;color:var(--blue);margin-top:12px;word-break:break-word}.sync-button:disabled{opacity:.5;cursor:not-allowed}.sync-button.secondary{background:#26364b}.sync-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sync-actions .sync-button{margin-top:0}
+    .settings,.sync-panel{margin-top:22px;border:1px solid #34445a;border-radius:15px;background:#182436;padding:15px}.settings summary,.sync-title{font-weight:700;cursor:pointer}.setting-row{margin-top:14px}.setting-row input,.email-input{width:100%;background:#101827;border:1px solid #34445a;border-radius:10px;color:var(--text);padding:12px;font-size:17px}.email-input{font-family:inherit}.setting-button,.sync-button{width:100%;padding:13px;margin-top:14px;border:0;border-radius:11px;background:#344b68;color:white;font-weight:700;font-size:15px}.sync-panel{margin-bottom:14px}.sync-copy{color:var(--muted);font-size:13px;line-height:1.55;margin:9px 0 14px}.sync-status{color:#e8f0fb;background:#25354a;border:1px solid #425a77;border-radius:11px;padding:12px;font-size:14px;font-weight:700;line-height:1.55;min-height:46px;margin-top:12px}.sync-status[data-state="loading"]{color:#dceaff;background:#20334d;border-color:#6389b5}.sync-status[data-state="success"]{color:#d5ffed;background:#173c34;border-color:#3e9c76}.sync-status[data-state="error"]{color:#ffe0e3;background:#472832;border-color:#b85e69}.sync-user{font-size:13px;color:var(--blue);margin-top:12px;word-break:break-word}.sync-button:disabled{opacity:.5;cursor:not-allowed}.sync-button.secondary{background:#26364b}.sync-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sync-actions .sync-button{margin-top:0}
   </style>
 </head>
 <body>
@@ -44,14 +44,14 @@
     </details>
     <section class="sync-panel" aria-labelledby="syncHeading">
       <div class="sync-title" id="syncHeading">맥북·아이폰 공유</div>
-      <p class="sync-copy">처음 연결한 기기의 금액을 공유 기준으로 저장해요. 다음 기기는 그 값을 불러오고, 이후 계산은 같은 이메일 계정에 자동으로 저장돼요.</p>
+      <p class="sync-copy">각 기기에서 같은 이메일로 한 번씩 연결하면 금액을 함께 써요. 연결 뒤 계산한 값은 계정에 자동 저장돼요.</p>
       <div id="signedOut">
         <label class="field-label" for="email">이메일</label>
         <input class="email-input" id="email" type="email" autocomplete="email" placeholder="name@example.com">
         <button class="sync-button" id="sendLink">로그인 링크 보내기</button>
         <div id="linkSignIn" hidden>
-          <p class="sync-copy">메일에서 로그인 링크를 길게 눌러 복사한 뒤, 여기에 붙여넣고 연결해 주세요. 링크를 직접 열면 다른 앱에 로그인될 수 있어요.</p>
-          <input class="email-input" id="authLink" type="url" autocomplete="off" placeholder="복사한 로그인 링크 붙여넣기">
+          <p class="sync-copy">로그인 링크는 한 번만 쓸 수 있어요. 이 기기에서 새 링크를 요청한 뒤 메일의 “Sign in” 링크를 복사해 여기에 붙여넣어 주세요. 링크를 직접 열지 마세요.</p>
+          <textarea class="email-input" id="authLink" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="복사한 로그인 링크 붙여넣기"></textarea>
           <button class="sync-button" id="finishSignIn">이 기기 연결 완료</button>
         </div>
       </div>
@@ -74,6 +74,10 @@
     const syncStatus = document.querySelector('#syncStatus');
     const signedOut = document.querySelector('#signedOut');
     const signedIn = document.querySelector('#signedIn');
+    const setSyncStatus = (message, state = 'info') => {
+      syncStatus.textContent = message;
+      syncStatus.dataset.state = state;
+    };
     let settings = {principal:0, previous:0, current:0, modifiedAt:null};
     let supabase = null;
     let session = null;
@@ -144,7 +148,7 @@
           setTimeout(() => {
             setSignedIn(newSession);
             if (newSession) syncFromCloud(newSession);
-            else if (event === 'SIGNED_OUT') syncStatus.textContent = '로그아웃했어요. 저장된 값은 이 기기에 남아 있어요.';
+            else if (event === 'SIGNED_OUT') setSyncStatus('로그아웃했어요. 저장된 값은 이 기기에 남아 있어요.', 'info');
           }, 0);
         });
       }
@@ -154,20 +158,24 @@
       return {user_id:userId, principal:Number(settings.principal), current_asset:Number(settings.current), previous_asset:Number(settings.previous), client_updated_at:settings.modifiedAt || new Date().toISOString()};
     }
     function queueCloudSave() {
-      if (!session || !validSettings(settings)) return;
+      if (!session || !validSettings(settings)) return Promise.resolve(false);
       const payload = cloudPayload(session.user.id), userSession = session;
       cloudWrites = cloudWrites.catch(() => {}).then(async () => {
         const client = await getClient();
-        syncStatus.textContent = '공유 저장 중…';
+        setSyncStatus('공유 저장 중…', 'loading');
         const {error} = await client.from('calculator_state').upsert(payload, {onConflict:'user_id'});
         if (error) throw error;
-        if (session && session.user.id === userSession.user.id) syncStatus.textContent = '맥북·아이폰에 공유했어요. 방금 저장됨';
+        if (session && session.user.id === userSession.user.id) setSyncStatus('동기화 완료. 이 기기의 금액을 계정에 저장했어요.', 'success');
+        return true;
       }).catch(error => {
         console.error(error);
-        syncStatus.textContent = '공유 저장에 실패했어요. DB 연결 설정을 확인해 주세요.';
+        setSyncStatus('저장에 실패했어요. 인터넷 연결을 확인한 뒤 다시 동기화해 주세요.', 'error');
+        return false;
       });
+      return cloudWrites;
     }
     async function syncFromCloud(currentSession) {
+      setSyncStatus('동기화 중… 저장된 금액을 확인하고 있어요.', 'loading');
       try {
         const client = await getClient();
         const {data, error} = await client.from('calculator_state').select('principal,current_asset,previous_asset,client_updated_at').eq('user_id', currentSession.user.id).maybeSingle();
@@ -176,54 +184,83 @@
           settings.cloudUserId = currentSession.user.id;
           if (validSettings(settings)) {
             saveLocal();
-            queueCloudSave();
-            syncStatus.textContent = '이 기기의 금액을 처음 공유 저장했어요.';
+            await queueCloudSave();
           } else {
             saveLocal();
-            syncStatus.textContent = '초기 금액을 설정한 뒤 계산하면 두 기기에 공유돼요.';
+            setSyncStatus('초기 금액을 설정한 뒤 계산하면 두 기기에 공유돼요.', 'info');
           }
           return;
         }
         const localTime = settings.modifiedAt ? Date.parse(settings.modifiedAt) : 0;
         const cloudTime = Date.parse(data.client_updated_at || '');
         if (settings.cloudUserId === currentSession.user.id && validSettings(settings) && localTime > cloudTime) {
-          queueCloudSave();
-          syncStatus.textContent = '이 기기에서 바뀐 금액을 공유 저장했어요.';
+          await queueCloudSave();
           return;
         }
         settings = {principal:Number(data.principal), current:Number(data.current_asset), previous:Number(data.previous_asset), modifiedAt:data.client_updated_at, cloudUserId:currentSession.user.id};
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch {}
         showValues();
         paint(false);
-        syncStatus.textContent = '공유된 금액을 불러왔어요. 계산할 때마다 두 기기에 저장돼요.';
+        setSyncStatus('동기화 완료. 공유된 금액을 이 기기에 불러왔어요.', 'success');
       } catch (error) {
         console.error(error);
-        syncStatus.textContent = 'DB 표 설정이 필요하거나 연결에 실패했어요. 잠시 후 다시 시도해 주세요.';
+        setSyncStatus('동기화에 실패했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.', 'error');
       }
     }
     document.querySelector('#sendLink').addEventListener('click', async () => {
       const email = document.querySelector('#email').value.trim();
-      if (!email) { syncStatus.textContent = '이메일 주소를 입력해 주세요.'; return; }
+      if (!email) { setSyncStatus('이메일 주소를 입력해 주세요.', 'error'); return; }
       try {
         const client = await getClient();
         const redirectTo = new URL('./', location.href).href;
         const {error} = await client.auth.signInWithOtp({email, options:{emailRedirectTo:redirectTo, shouldCreateUser:true}});
         if (error) throw error;
         document.querySelector('#linkSignIn').hidden = false;
-        syncStatus.textContent = '이메일로 링크를 보냈어요. 링크를 열지 말고 복사해 앱에 붙여넣어 주세요.';
+        setSyncStatus('이메일로 링크를 보냈어요. 이 기기용 새 링크를 복사해 여기에 붙여넣어 주세요.', 'success');
       } catch (error) {
         console.error(error);
-        syncStatus.textContent = hasCloudConfig() ? '로그인 링크를 보내지 못했어요. 잠시 후 다시 시도해 주세요.' : '동기화 서버 연결 설정이 아직 끝나지 않았어요.';
+        setSyncStatus(hasCloudConfig() ? '로그인 링크를 보내지 못했어요. 잠시 후 다시 시도해 주세요.' : '동기화 서버 연결 설정이 아직 끝나지 않았어요.', 'error');
       }
     });
+    function parsePastedAuthUrl(raw) {
+      const normalized = String(raw).trim().replace(/&amp;/gi, '&');
+      const extracted = normalized.match(/https?:\/\/[^\s<>"']+/gi) || [];
+      const candidates = [...new Set([normalized, ...extracted])];
+      const projectHost = new URL(config.url).hostname;
+      let sawUrl = false;
+      for (const candidate of candidates) {
+        let url;
+        try { url = new URL(candidate.replace(/[),.;!?]+$/, '')); } catch { continue; }
+        sawUrl = true;
+        for (let depth = 0; depth < 3; depth++) {
+          if (url.protocol === 'https:' && (url.hostname === projectHost || url.hostname === location.hostname)) return url;
+          const nested = ['url', 'q', 'link', 'target', 'u'].map(key => url.searchParams.get(key)).find(value => value && /^https?:\/\//i.test(value));
+          if (!nested) break;
+          try { url = new URL(nested); } catch { break; }
+        }
+      }
+      if (!sawUrl) throw new Error('paste_not_url');
+      throw new Error('wrong_link_host');
+    }
+    function signInLinkError(error) {
+      const code = String(error?.code || '').toLowerCase();
+      const message = String(error?.message || error || '').toLowerCase();
+      if (!navigator.onLine) return '인터넷이 연결되지 않았어요. 연결 후 다시 눌러 주세요.';
+      if (error?.message === 'paste_not_url') return '링크 주소를 읽지 못했어요. 이메일의 파란 “Sign in” 글자를 길게 눌러 “링크 복사”를 선택해 주세요.';
+      if (error?.message === 'wrong_link_host') return '계산기 로그인 이메일의 “Sign in” 링크가 맞는지 확인해 주세요. 링크를 이미 사용했다면 아이폰에서 새 링크를 요청해야 해요.';
+      if (/expired|invalid|already.*used|otp_expired/.test(`${code} ${message}`)) return '이 링크는 이미 사용됐거나 만료됐어요. 아이폰에서 새 로그인 링크를 요청해 복사한 뒤 바로 붙여넣어 주세요.';
+      if (/missing.*token|original email link is required|no.*token/.test(message)) return '복사한 주소에 로그인 정보가 없어요. 이메일에서 “Sign in” 링크 주소를 다시 복사해 주세요.';
+      if (/unsupported sign-in link type/.test(message)) return '로그인용 링크가 아닌 주소예요. 방금 받은 “Your sign-in link” 이메일의 링크를 사용해 주세요.';
+      const reason = error?.message || error?.code || '알 수 없는 오류';
+      return `연결 실패: ${reason}. 아이폰에서 새 로그인 링크를 요청해 다시 시도해 주세요.`;
+    }
     document.querySelector('#finishSignIn').addEventListener('click', async () => {
       const pasted = document.querySelector('#authLink').value.trim();
-      if (!pasted) { syncStatus.textContent = '메일에서 로그인 링크를 복사해 여기에 붙여넣어 주세요.'; return; }
+      if (!pasted) { setSyncStatus('메일에서 로그인 링크 주소를 복사해 여기에 붙여넣어 주세요.', 'error'); return; }
+      setSyncStatus('이 기기를 로그인 링크에 연결하고 있어요…', 'loading');
       try {
         const client = await getClient();
-        const url = new URL(pasted);
-        const projectHost = new URL(config.url).hostname;
-        if (url.hostname !== projectHost && url.hostname !== location.hostname) throw new Error('Unexpected sign-in link host');
+        const url = parsePastedAuthUrl(pasted);
         const tokenHash = url.searchParams.get('token_hash') || url.searchParams.get('token');
         let result;
         if (tokenHash) {
@@ -232,10 +269,12 @@
           if (!allowedTypes.has(type)) throw new Error('Unsupported sign-in link type');
           result = await client.auth.verifyOtp({token_hash:tokenHash, type});
         } else {
+          const code = url.searchParams.get('code');
           const hash = new URLSearchParams(url.hash.replace(/^#/,''));
           const accessToken = hash.get('access_token'), refreshToken = hash.get('refresh_token');
-          if (!accessToken || !refreshToken) throw new Error('The original email link is required');
-          result = await client.auth.setSession({access_token:accessToken, refresh_token:refreshToken});
+          if (code) result = await client.auth.exchangeCodeForSession(code);
+          else if (accessToken && refreshToken) result = await client.auth.setSession({access_token:accessToken, refresh_token:refreshToken});
+          else throw new Error('missing_auth_token');
         }
         if (result.error) throw result.error;
         document.querySelector('#authLink').value = '';
@@ -244,16 +283,19 @@
         await syncFromCloud(result.data.session);
       } catch (error) {
         console.error(error);
-        syncStatus.textContent = '링크를 연결하지 못했어요. 이메일에서 링크를 복사해 다시 붙여넣어 주세요. 만료됐다면 로그인 링크를 다시 보내면 돼요.';
+        setSyncStatus(signInLinkError(error), 'error');
       }
     });
-    document.querySelector('#syncNow').addEventListener('click', () => { if (session) syncFromCloud(session); });
+    document.querySelector('#syncNow').addEventListener('click', () => {
+      if (session) syncFromCloud(session);
+      else setSyncStatus('로그인 연결이 끊어졌어요. 이 이메일 계정으로 다시 로그인해 주세요.', 'error');
+    });
     window.addEventListener('focus', () => { if (session) syncFromCloud(session); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && session) syncFromCloud(session); });
     document.querySelector('#signOut').addEventListener('click', async () => {
       if (!supabase) return;
       const {error} = await supabase.auth.signOut();
-      if (error) syncStatus.textContent = '로그아웃하지 못했어요.';
+      if (error) setSyncStatus('로그아웃하지 못했어요.', 'error');
     });
     if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
     if (hasCloudConfig()) {
@@ -262,14 +304,14 @@
         if (error) throw error;
         setSignedIn(data.session);
         if (data.session) await syncFromCloud(data.session);
-        else syncStatus.textContent = '같은 이메일 계정으로 연결하면 두 기기에서 함께 쓸 수 있어요.';
+        else setSyncStatus('같은 이메일 계정으로 연결하면 두 기기에서 함께 쓸 수 있어요.', 'info');
       }).catch(error => {
         console.error(error);
-        syncStatus.textContent = '동기화 서비스를 연결하지 못했어요.';
+        setSyncStatus('동기화 서비스를 연결하지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.', 'error');
       });
     } else {
       document.querySelector('#sendLink').disabled = true;
-      syncStatus.textContent = '비공개 동기화 서버 연결을 마무리하는 중이에요.';
+      setSyncStatus('비공개 동기화 서버 연결을 마무리하는 중이에요.', 'loading');
     }
   </script>
 </body>
