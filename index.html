@@ -19,6 +19,7 @@
     button{cursor:pointer}button:active{transform:scale(.99)}.button{width:100%;border:0;border-radius:15px;padding:17px;background:#79aefa;color:#102038;font-size:17px;font-weight:800;margin:2px 0 21px}.cards{display:grid;gap:12px}.card{background:linear-gradient(145deg,#202e43,#192536);border:1px solid #2b3b51;border-radius:17px;padding:18px}.card-title{font-size:13px;color:var(--muted);margin-bottom:12px}.amount{font-size:27px;font-weight:800;letter-spacing:-.03em}.percent{font-size:15px;font-weight:700;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}.neutral{color:var(--muted)}.divider{height:1px;background:#34445a;margin:15px 0}.mini{color:var(--muted);font-size:13px}
     .history{margin-top:16px;color:var(--muted);font-size:12px;text-align:center;min-height:18px}.hint{margin:18px 2px 0;color:#9cadc2;font-size:12px;line-height:1.6;text-align:center}
     .settings,.sync-panel{margin-top:22px;border:1px solid #34445a;border-radius:15px;background:#182436;padding:15px}.settings summary,.sync-title{font-weight:700;cursor:pointer}.setting-row{margin-top:14px}.setting-row input,.email-input{width:100%;background:#101827;border:1px solid #34445a;border-radius:10px;color:var(--text);padding:12px;font-size:17px}.email-input{font-family:inherit}.setting-button,.sync-button{width:100%;padding:13px;margin-top:14px;border:0;border-radius:11px;background:#344b68;color:white;font-weight:700;font-size:15px}.sync-panel{margin-bottom:14px}.sync-copy{color:var(--muted);font-size:13px;line-height:1.55;margin:9px 0 14px}.sync-status{color:#e8f0fb;background:#25354a;border:1px solid #425a77;border-radius:11px;padding:12px;font-size:14px;font-weight:700;line-height:1.55;min-height:46px;margin-top:12px}.sync-status[data-state="loading"]{color:#dceaff;background:#20334d;border-color:#6389b5}.sync-status[data-state="success"]{color:#d5ffed;background:#173c34;border-color:#3e9c76}.sync-status[data-state="error"]{color:#ffe0e3;background:#472832;border-color:#b85e69}.sync-user{font-size:13px;color:var(--blue);margin-top:12px;word-break:break-word}.sync-button:disabled{opacity:.5;cursor:not-allowed}.sync-button.secondary{background:#26364b}.sync-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sync-actions .sync-button{margin-top:0}
+    .auth-fallback{margin-top:14px;color:var(--muted);font-size:13px}.auth-fallback summary{font-weight:700;cursor:pointer}.password-setup{margin-top:16px;padding-top:12px;border-top:1px solid #34445a}.password-setup .email-input+.email-input{margin-top:10px}
   </style>
 </head>
 <body>
@@ -44,20 +45,32 @@
     </details>
     <section class="sync-panel" aria-labelledby="syncHeading">
       <div class="sync-title" id="syncHeading">맥북·아이폰 공유</div>
-      <p class="sync-copy">각 기기를 같은 이메일로 한 번씩 연결해 주세요. 처음 연결할 때 더 최근에 저장된 금액을 공유 기준으로 사용하고, 이후 계산한 값은 자동 저장돼요.</p>
+      <p class="sync-copy">로그인 링크 대신 비밀번호로 로그인할 수 있어요. 맥북에서 공유 비밀번호를 한 번 설정한 뒤, 아이폰에서 같은 이메일과 비밀번호를 입력하세요.</p>
       <div id="signedOut">
         <label class="field-label" for="email">이메일</label>
         <input class="email-input" id="email" type="email" autocomplete="email" placeholder="name@example.com">
-        <button class="sync-button" id="sendLink">로그인 링크 보내기</button>
-        <div id="linkSignIn" hidden>
-          <p class="sync-copy">로그인 링크는 한 번만 쓸 수 있어요. 이 기기에서 새 링크를 요청한 뒤 메일의 “Sign in” 링크를 복사해 여기에 붙여넣어 주세요. 링크를 직접 열지 마세요.</p>
-          <textarea class="email-input" id="authLink" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="복사한 로그인 링크 붙여넣기"></textarea>
-          <button class="sync-button" id="finishSignIn">이 기기 연결 완료</button>
-        </div>
+        <label class="field-label" for="password">공유 비밀번호</label>
+        <input class="email-input" id="password" type="password" autocomplete="current-password" placeholder="맥북에서 설정한 비밀번호">
+        <button class="sync-button" id="passwordLogin">비밀번호로 로그인</button>
+        <details class="auth-fallback">
+          <summary>비밀번호가 아직 없으면: 이메일 링크로 로그인</summary>
+          <button class="sync-button secondary" id="sendLink">로그인 링크 보내기</button>
+          <div id="linkSignIn" hidden>
+            <p class="sync-copy">메일의 “Sign in” 링크 주소를 복사해 여기에 붙여넣으세요. 링크는 한 번만 사용할 수 있어요.</p>
+            <textarea class="email-input" id="authLink" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="복사한 로그인 링크 붙여넣기"></textarea>
+            <button class="sync-button" id="finishSignIn">이 기기 연결 완료</button>
+          </div>
+        </details>
       </div>
       <div id="signedIn" hidden>
         <div class="sync-user" id="accountEmail"></div>
         <div class="sync-actions"><button class="sync-button secondary" id="syncNow">지금 동기화</button><button class="sync-button secondary" id="signOut">로그아웃</button></div>
+        <div class="password-setup">
+          <p class="sync-copy">이 기기에서 비밀번호를 설정하면 다른 기기는 이메일과 그 비밀번호로 로그인할 수 있어요. 8자 이상으로 정하세요.</p>
+          <input class="email-input" id="newPassword" type="password" autocomplete="new-password" placeholder="새 공유 비밀번호">
+          <input class="email-input" id="confirmPassword" type="password" autocomplete="new-password" placeholder="비밀번호 한 번 더 입력">
+          <button class="sync-button secondary" id="setPassword">공유 비밀번호 저장</button>
+        </div>
       </div>
       <div class="sync-status" id="syncStatus" role="status" aria-live="polite">동기화 연결을 준비 중이에요.</div>
     </section>
@@ -225,6 +238,42 @@
         setSyncStatus(hasCloudConfig() ? '로그인 링크를 보내지 못했어요. 잠시 후 다시 시도해 주세요.' : '동기화 서버 연결 설정이 아직 끝나지 않았어요.', 'error');
       }
     });
+    document.querySelector('#passwordLogin').addEventListener('click', async () => {
+      const email = document.querySelector('#email').value.trim();
+      const password = document.querySelector('#password').value;
+      if (!email || !password) { setSyncStatus('이메일과 공유 비밀번호를 입력해 주세요.', 'error'); return; }
+      setSyncStatus('비밀번호로 로그인하는 중…', 'loading');
+      try {
+        const client = await getClient();
+        const {data, error} = await client.auth.signInWithPassword({email, password});
+        if (error) throw error;
+        document.querySelector('#password').value = '';
+        setSignedIn(data.session);
+        await syncFromCloud(data.session);
+      } catch (error) {
+        console.error(error);
+        const message = String(error?.message || '').toLowerCase();
+        setSyncStatus(/invalid login credentials|invalid_credentials/.test(message) ? '이메일 또는 비밀번호가 맞지 않아요. 맥북에서 설정한 것과 같은지 확인해 주세요.' : `로그인에 실패했어요: ${error?.message || '잠시 후 다시 시도해 주세요.'}`, 'error');
+      }
+    });
+    document.querySelector('#setPassword').addEventListener('click', async () => {
+      const password = document.querySelector('#newPassword').value;
+      const confirmation = document.querySelector('#confirmPassword').value;
+      if (password.length < 8) { setSyncStatus('비밀번호를 8자 이상으로 입력해 주세요.', 'error'); return; }
+      if (password !== confirmation) { setSyncStatus('두 비밀번호가 서로 달라요. 다시 확인해 주세요.', 'error'); return; }
+      setSyncStatus('공유 비밀번호 저장 중…', 'loading');
+      try {
+        const client = await getClient();
+        const {error} = await client.auth.updateUser({password});
+        if (error) throw error;
+        document.querySelector('#newPassword').value = '';
+        document.querySelector('#confirmPassword').value = '';
+        setSyncStatus('공유 비밀번호를 저장했어요. 아이폰에서 같은 이메일과 비밀번호로 로그인하세요.', 'success');
+      } catch (error) {
+        console.error(error);
+        setSyncStatus(`비밀번호를 저장하지 못했어요: ${error?.message || '잠시 후 다시 시도해 주세요.'}`, 'error');
+      }
+    });
     function parsePastedAuthUrl(raw) {
       const normalized = String(raw).trim().replace(/&amp;/gi, '&');
       const extracted = normalized.match(/https?:\/\/[^\s<>"']+/gi) || [];
@@ -307,7 +356,7 @@
         if (error) throw error;
         setSignedIn(data.session);
         if (data.session) await syncFromCloud(data.session);
-        else setSyncStatus('같은 이메일 계정으로 연결하면 두 기기에서 함께 쓸 수 있어요.', 'info');
+        else setSyncStatus('맥북에서 공유 비밀번호를 설정한 뒤 여기에서 로그인해 주세요.', 'info');
       }).catch(error => {
         console.error(error);
         setSyncStatus('동기화 서비스를 연결하지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.', 'error');
