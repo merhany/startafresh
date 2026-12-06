@@ -19,7 +19,7 @@
     button{cursor:pointer}button:active{transform:scale(.99)}.button{width:100%;border:0;border-radius:15px;padding:17px;background:#79aefa;color:#102038;font-size:17px;font-weight:800;margin:2px 0 21px}.cards{display:grid;gap:12px}.card{background:linear-gradient(145deg,#202e43,#192536);border:1px solid #2b3b51;border-radius:17px;padding:18px}.card-title{font-size:13px;color:var(--muted);margin-bottom:12px}.amount{font-size:27px;font-weight:800;letter-spacing:-.03em}.percent{font-size:15px;font-weight:700;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}.neutral{color:var(--muted)}.divider{height:1px;background:#34445a;margin:15px 0}.mini{color:var(--muted);font-size:13px}
     .history{margin-top:16px;color:var(--muted);font-size:12px;text-align:center;min-height:18px}.hint{margin:18px 2px 0;color:#9cadc2;font-size:12px;line-height:1.6;text-align:center}
     .settings,.sync-panel{margin-top:22px;border:1px solid #34445a;border-radius:15px;background:#182436;padding:15px}.settings summary,.sync-title{font-weight:700;cursor:pointer}.setting-row{margin-top:14px}.setting-row input,.email-input{width:100%;background:#101827;border:1px solid #34445a;border-radius:10px;color:var(--text);padding:12px;font-size:17px}.email-input{font-family:inherit}.setting-button,.sync-button{width:100%;padding:13px;margin-top:14px;border:0;border-radius:11px;background:#344b68;color:white;font-weight:700;font-size:15px}.sync-panel{margin-bottom:14px}.sync-copy{color:var(--muted);font-size:13px;line-height:1.55;margin:9px 0 14px}.sync-status{color:#e8f0fb;background:#25354a;border:1px solid #425a77;border-radius:11px;padding:12px;font-size:14px;font-weight:700;line-height:1.55;min-height:46px;margin-top:12px}.sync-status[data-state="loading"]{color:#dceaff;background:#20334d;border-color:#6389b5}.sync-status[data-state="success"]{color:#d5ffed;background:#173c34;border-color:#3e9c76}.sync-status[data-state="error"]{color:#ffe0e3;background:#472832;border-color:#b85e69}.sync-user{font-size:13px;color:var(--blue);margin-top:12px;word-break:break-word}.sync-button:disabled{opacity:.5;cursor:not-allowed}.sync-button.secondary{background:#26364b}.sync-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sync-actions .sync-button{margin-top:0}
-    .auth-fallback{margin-top:14px;color:var(--muted);font-size:13px}.auth-fallback summary{font-weight:700;cursor:pointer}.password-setup{margin-top:16px;padding-top:12px;border-top:1px solid #34445a}.password-setup .email-input+.email-input{margin-top:10px}.avg-title{margin:0;font-size:18px}.avg-results{margin-top:14px;border:1px solid #34445a;border-radius:12px;background:#111c2b;padding:12px}.avg-results div{display:flex;justify-content:space-between;gap:10px;margin:8px 0;color:#c5d0df;font-size:14px}.avg-results strong{color:var(--text);text-align:right}.avg-message{min-height:18px;margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+    .auth-fallback{margin-top:14px;color:var(--muted);font-size:13px}.auth-fallback summary{font-weight:700;cursor:pointer}.password-setup{margin-top:16px;padding-top:12px;border-top:1px solid #34445a}.password-setup .email-input+.email-input{margin-top:10px}.avg-title{margin:0;font-size:20px}.avg-hero{margin-top:16px;padding:18px;border-radius:14px;background:#203c60;text-align:center}.avg-hero span{display:block;color:#c5d0df;font-size:13px}.avg-hero strong{display:block;margin-top:8px;color:var(--text);font-size:30px}.avg-results{margin-top:12px;border:1px solid #34445a;border-radius:12px;background:#111c2b;padding:10px 12px}.avg-results div{display:flex;justify-content:space-between;gap:10px;margin:8px 0;color:#c5d0df;font-size:14px}.avg-results strong{color:var(--text);text-align:right}.avg-message{min-height:18px;margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.5}.avg-advanced{margin-top:16px;padding-top:14px;border-top:1px solid #34445a}.avg-advanced summary{font-weight:700;cursor:pointer}
   </style>
 </head>
 <body>
@@ -37,25 +37,27 @@
     <div class="history" id="saved" role="status">계산한 자산은 이 기기에도 저장됩니다.</div>
     <p class="hint">계산할 때 입력한 자산이 다음 계산의 직전 기준으로 저장돼요.</p>
     <section class="settings" id="averagingCalculator">
-      <h2 class="avg-title">물타기 계산기</h2>
-      <p class="sync-copy">현재 보유 상태와 추가 매수 조건을 입력하면 매수 후 평단과 필요한 금액을 계산해요.</p>
+      <h2 class="avg-title">물타기 계산</h2>
+      <p class="sync-copy">보유 주식과 추가로 살 금액을 입력하면 새 평단을 계산해요.</p>
       <div class="setting-row"><label class="field-label" for="heldShares">현재 보유 수량 (주)</label><input id="heldShares" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 100"></div>
       <div class="setting-row"><label class="field-label" for="heldAverage">현재 평단 (원)</label><input id="heldAverage" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 50,000"></div>
-      <div class="setting-row"><label class="field-label" for="buyPrice">추가 매수 가격 (원)</label><input id="buyPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 40,000"></div>
-      <div class="setting-row"><label class="field-label" for="buyShares">추가 매수 수량 (주)</label><input id="buyShares" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 50"></div>
-      <button class="setting-button" id="calculateAverage">매수 후 평단 계산</button>
+      <div class="setting-row"><label class="field-label" for="buyPrice">추가로 살 1주 가격 (원)</label><input id="buyPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 40,000"></div>
+      <div class="setting-row"><label class="field-label" for="buyBudget">추가로 투자할 금액 (원)</label><input id="buyBudget" type="number" inputmode="numeric" min="0" step="1000" placeholder="예: 2,000,000"></div>
+      <button class="setting-button" id="calculateAverage">새 평단 계산하기</button>
+      <div class="avg-hero" aria-live="polite"><span>추가 매수 후 예상 평단</span><strong id="newAverage">—</strong></div>
       <div class="avg-results" aria-live="polite">
-        <div><span>추가 매수 금액</span><strong id="addedCost">—</strong></div>
-        <div><span>매수 후 총 수량</span><strong id="totalShares">—</strong></div>
-        <div><span>매수 후 총 매입금</span><strong id="totalCost">—</strong></div>
-        <div><span>매수 후 새 평단</span><strong id="newAverage">—</strong></div>
+        <div><span>추가 매수 수량 (1주 단위)</span><strong id="addedShares">—</strong></div>
+        <div><span>실제 매수 금액</span><strong id="addedCost">—</strong></div>
+        <div><span>매수 후 총 보유 수량</span><strong id="totalShares">—</strong></div>
       </div>
-      <p class="avg-message" id="averageMessage" role="status" aria-live="polite">추가 매수 조건을 입력하고 계산해 주세요.</p>
-      <div class="divider"></div>
-      <p class="sync-copy">목표 평단 계산은 필요한 수량을 정수 주로 올림해 계산해요.</p>
-      <div class="setting-row"><label class="field-label" for="targetAverage">목표 평단 (원)</label><input id="targetAverage" type="number" inputmode="decimal" min="0" step="any" placeholder="원하는 평단"></div>
-      <button class="setting-button" id="calculateTarget">목표 평단에 필요한 수량 계산</button>
-      <p class="avg-message" id="targetResult" role="status" aria-live="polite">보유 수량, 현재 평단, 추가 매수 가격을 먼저 입력해 주세요.</p>
+      <p class="avg-message" id="averageMessage" role="status" aria-live="polite">네 가지 값을 넣고 계산을 눌러 주세요.</p>
+      <details class="avg-advanced">
+        <summary>원하는 평단에 맞추려면?</summary>
+        <p class="sync-copy">목표 평단에 도달하는 데 필요한 추가 수량과 금액을 계산해요.</p>
+        <div class="setting-row"><label class="field-label" for="targetAverage">목표 평단 (원)</label><input id="targetAverage" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 45,000"></div>
+        <button class="setting-button" id="calculateTarget">필요한 수량 계산</button>
+        <p class="avg-message" id="targetResult" role="status" aria-live="polite">보유 정보와 매수 가격, 목표 평단을 입력해 주세요.</p>
+      </details>
     </section>
     <details class="settings" open>
       <summary>초기 금액 설정</summary>
@@ -175,19 +177,25 @@
     }
     document.querySelector('#calculateAverage').addEventListener('click', () => {
       const {heldShares, heldAverage, buyPrice} = averagingInputs();
-      const buyShares = decimalValue('#buyShares');
-      if (!(heldShares > 0) || !(heldAverage > 0) || !(buyPrice > 0) || !(buyShares > 0) || ![heldShares,heldAverage,buyPrice,buyShares].every(Number.isFinite)) {
-        document.querySelector('#averageMessage').textContent = '보유 수량, 평단, 매수 가격, 추가 수량을 모두 0보다 크게 입력해 주세요.';
+      const buyBudget = decimalValue('#buyBudget');
+      if (!(heldShares > 0) || !(heldAverage > 0) || !(buyPrice > 0) || !(buyBudget > 0) || ![heldShares,heldAverage,buyPrice,buyBudget].every(Number.isFinite)) {
+        document.querySelector('#averageMessage').textContent = '보유 수량, 현재 평단, 매수 가격, 투자 금액을 모두 입력해 주세요.';
+        return;
+      }
+      const buyShares = Math.floor(buyBudget / buyPrice);
+      if (buyShares < 1) {
+        document.querySelector('#averageMessage').textContent = '투자 금액이 1주 가격보다 적어요. 금액을 더 입력해 주세요.';
         return;
       }
       const addedCost = buyPrice * buyShares;
       const totalShares = heldShares + buyShares;
       const totalCost = heldShares * heldAverage + addedCost;
       document.querySelector('#addedCost').textContent = fmt(addedCost) + '원';
+      document.querySelector('#addedShares').textContent = quantity(buyShares) + '주';
       document.querySelector('#totalShares').textContent = quantity(totalShares) + '주';
-      document.querySelector('#totalCost').textContent = fmt(totalCost) + '원';
       document.querySelector('#newAverage').textContent = fmt(totalCost / totalShares) + '원';
-      document.querySelector('#averageMessage').textContent = '매수 후 평단을 계산했어요.';
+      const unused = buyBudget - addedCost;
+      document.querySelector('#averageMessage').textContent = unused ? `1주 단위로 계산했어요. ${fmt(unused)}원은 남아요.` : '1주 단위로 계산했어요.';
     });
     document.querySelector('#calculateTarget').addEventListener('click', () => {
       const {heldShares, heldAverage, buyPrice} = averagingInputs();
