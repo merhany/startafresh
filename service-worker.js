@@ -1,4 +1,4 @@
-const CACHE = "asset-calculator-sync-v10";
+const CACHE = "asset-calculator-sync-v11";
 const FILES = [
   "./",
   "./index.html",
