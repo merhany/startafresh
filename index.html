@@ -40,7 +40,7 @@
       <div class="avg-tabs"><button class="avg-tab" id="openHoldingInfo" type="button">보유 코인</button><span class="avg-tab active">물타기 계산기</span></div>
       <details class="avg-holdings" id="holdingSetup">
         <summary><span>보유 코인 정보</span><span id="holdingInfoText">현재 수량·평단 입력</span></summary>
-        <p class="avg-message">현재 보유 수량과 평단을 한 번 입력해 두면 이 기기에 저장돼요.</p>
+        <p class="avg-message">로그인한 계정에 저장해 맥북·아이폰에서 함께 불러와요.</p>
         <div class="setting-row"><label class="field-label" for="heldShares">현재 보유 수량</label><input id="heldShares" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 100"></div>
         <div class="setting-row"><label class="field-label" for="heldAverage">현재 평단 (원)</label><input id="heldAverage" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 14,566"></div>
         <button class="setting-button" id="saveHoldingInfo">보유 정보 저장</button>
@@ -105,6 +105,7 @@
   <script type="module">
     const STORAGE_KEY = 'asset-calculator-settings-v1';
     const HOLDING_KEY = 'asset-calculator-coin-holding-v1';
+    const FEATURE_STORAGE_KEY = 'asset-calculator-feature-data-v1';
     const config = window.SUPABASE_CONFIG || {};
     const input = document.querySelector('#asset');
     const currentSetting = document.querySelector('#currentSetting');
@@ -119,10 +120,19 @@
       syncStatus.dataset.state = state;
     };
     let settings = {principal:0, previous:0, current:0, modifiedAt:null};
+    let featureData = {};
     let supabase = null;
     let session = null;
+    let featureSyncAvailable = false;
     let cloudWrites = Promise.resolve();
     try { settings = {...settings, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')}; } catch {}
+    try { featureData = JSON.parse(localStorage.getItem(FEATURE_STORAGE_KEY) || '{}') || {}; } catch {}
+    if (!featureData.coinHolding) {
+      try {
+        const legacyHolding = JSON.parse(localStorage.getItem(HOLDING_KEY) || 'null');
+        if (legacyHolding && Number(legacyHolding.shares) > 0 && Number(legacyHolding.average) > 0) featureData.coinHolding = {...legacyHolding, modifiedAt:legacyHolding.modifiedAt || null};
+      } catch {}
+    }
     const fmt = n => Math.round(n).toLocaleString('ko-KR');
     const fmtCoinPrice = n => Number(n).toLocaleString('ko-KR', {maximumFractionDigits:8});
     const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n)) + '원';
@@ -209,19 +219,50 @@
       message.textContent = '입력한 1주 가격 기준 예상 손익률이에요. 수수료는 제외했어요.';
       return true;
     }
-    function loadHoldingInfo() {
-      let saved = null;
-      try { saved = JSON.parse(localStorage.getItem(HOLDING_KEY) || 'null'); } catch {}
+    function applyHoldingInfo() {
+      const saved = featureData.coinHolding || null;
       if (saved && Number(saved.shares) > 0 && Number(saved.average) > 0) {
         document.querySelector('#heldShares').value = saved.shares;
         document.querySelector('#heldAverage').value = saved.average;
         document.querySelector('#holdingInfoText').textContent = `${quantity(saved.shares)}개 · 평단 ${fmt(Number(saved.average))}원`;
         document.querySelector('#holdingSetup').open = false;
       } else {
+        document.querySelector('#heldShares').value = '';
+        document.querySelector('#heldAverage').value = '';
+        document.querySelector('#holdingInfoText').textContent = '현재 수량·평단 입력';
         document.querySelector('#holdingSetup').open = true;
       }
+      renderAverage();
     }
-    loadHoldingInfo();
+    function saveFeatureDataLocal() {
+      try { localStorage.setItem(FEATURE_STORAGE_KEY, JSON.stringify(featureData)); } catch {}
+      const holding = featureData.coinHolding;
+      if (holding) try { localStorage.setItem(HOLDING_KEY, JSON.stringify(holding)); } catch {}
+    }
+    function saveFeatureData(key, value) {
+      featureData[key] = {...value, modifiedAt:new Date().toISOString()};
+      saveFeatureDataLocal();
+    }
+    function mergeFeatureData(local, cloud) {
+      const merged = {...(cloud || {})};
+      let localWins = false;
+      for (const [key, localValue] of Object.entries(local || {})) {
+        const cloudValue = merged[key];
+        if (!cloudValue) {
+          merged[key] = localValue;
+          localWins = true;
+          continue;
+        }
+        const localTime = Date.parse(localValue?.modifiedAt || '') || 0;
+        const cloudTime = Date.parse(cloudValue?.modifiedAt || '') || 0;
+        if (localTime > cloudTime) {
+          merged[key] = localValue;
+          localWins = true;
+        }
+      }
+      return {data:merged, localWins};
+    }
+    applyHoldingInfo();
     document.querySelector('#openHoldingInfo').addEventListener('click', () => {
       const setup = document.querySelector('#holdingSetup');
       setup.open = true;
@@ -233,10 +274,12 @@
         document.querySelector('#averageMessage').textContent = '보유 수량과 평단을 모두 0보다 크게 입력해 주세요.';
         return;
       }
-      try { localStorage.setItem(HOLDING_KEY, JSON.stringify({shares, average})); } catch {}
+      saveFeatureData('coinHolding', {shares, average});
       document.querySelector('#holdingInfoText').textContent = `${quantity(shares)}개 · 평단 ${fmt(average)}원`;
       document.querySelector('#holdingSetup').open = false;
       renderAverage();
+      if (session) queueCloudSave();
+      else setSyncStatus('이 기기에 저장했어요. 같은 계정으로 로그인하면 아이폰과 공유돼요.', 'info');
     });
     function adjustNumber(selector, delta) {
       const el = document.querySelector(selector);
@@ -302,7 +345,9 @@
       return supabase;
     }
     function cloudPayload(userId) {
-      return {user_id:userId, principal:Number(settings.principal), current_asset:Number(settings.current), previous_asset:Number(settings.previous), client_updated_at:settings.modifiedAt || new Date().toISOString()};
+      const payload = {user_id:userId, principal:Number(settings.principal), current_asset:Number(settings.current), previous_asset:Number(settings.previous), client_updated_at:settings.modifiedAt || new Date().toISOString()};
+      if (featureSyncAvailable) payload.feature_data = featureData;
+      return payload;
     }
     function queueCloudSave() {
       if (!session || !validSettings(settings)) return Promise.resolve(false);
@@ -312,7 +357,10 @@
         setSyncStatus('공유 저장 중…', 'loading');
         const {error} = await client.from('calculator_state').upsert(payload, {onConflict:'user_id'});
         if (error) throw error;
-        if (session && session.user.id === userSession.user.id) setSyncStatus('동기화 완료. 이 기기의 금액을 계정에 저장했어요.', 'success');
+        if (session && session.user.id === userSession.user.id) {
+          if (featureSyncAvailable) setSyncStatus('동기화 완료. 자산과 계산기 정보를 계정에 저장했어요.', 'success');
+          else setSyncStatus('자산 금액은 동기화됐어요. 물타기 정보 공유는 데이터베이스 준비가 필요해요.', 'error');
+        }
         return true;
       }).catch(error => {
         console.error(error);
@@ -325,10 +373,15 @@
       setSyncStatus('동기화 중… 저장된 금액을 확인하고 있어요.', 'loading');
       try {
         const client = await getClient();
-        const {data, error} = await client.from('calculator_state').select('principal,current_asset,previous_asset,client_updated_at').eq('user_id', currentSession.user.id).maybeSingle();
+        let {data, error} = await client.from('calculator_state').select('principal,current_asset,previous_asset,client_updated_at,feature_data').eq('user_id', currentSession.user.id).maybeSingle();
+        if (error?.code === '42703' && /feature_data/i.test(error.message || '')) {
+          featureSyncAvailable = false;
+          ({data, error} = await client.from('calculator_state').select('principal,current_asset,previous_asset,client_updated_at').eq('user_id', currentSession.user.id).maybeSingle());
+        } else if (!error) featureSyncAvailable = true;
         if (error) throw error;
         if (!data) {
           settings.cloudUserId = currentSession.user.id;
+          saveFeatureDataLocal();
           if (validSettings(settings)) {
             saveLocal();
             await queueCloudSave();
@@ -341,17 +394,21 @@
         const localTime = settings.modifiedAt ? Date.parse(settings.modifiedAt) : 0;
         const cloudTime = Date.parse(data.client_updated_at || '');
         const localIsNewer = validSettings(settings) && localTime > 0 && (!Number.isFinite(cloudTime) || localTime > cloudTime);
-        if (localIsNewer) {
-          settings.cloudUserId = currentSession.user.id;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch {}
-          await queueCloudSave();
-          return;
-        }
-        settings = {principal:Number(data.principal), current:Number(data.current_asset), previous:Number(data.previous_asset), modifiedAt:data.client_updated_at, cloudUserId:currentSession.user.id};
+        const mergedFeatures = featureSyncAvailable ? mergeFeatureData(featureData, data.feature_data) : {data:featureData, localWins:false};
+        featureData = mergedFeatures.data;
+        saveFeatureDataLocal();
+        if (localIsNewer) settings.cloudUserId = currentSession.user.id;
+        else settings = {principal:Number(data.principal), current:Number(data.current_asset), previous:Number(data.previous_asset), modifiedAt:data.client_updated_at, cloudUserId:currentSession.user.id};
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch {}
         showValues();
         paint(false);
-        setSyncStatus('동기화 완료. 공유된 금액을 이 기기에 불러왔어요.', 'success');
+        applyHoldingInfo();
+        if (localIsNewer || mergedFeatures.localWins) {
+          await queueCloudSave();
+          return;
+        }
+        if (featureSyncAvailable) setSyncStatus('동기화 완료. 공유된 금액과 계산기 정보를 이 기기에 불러왔어요.', 'success');
+        else setSyncStatus('금액은 계정에서 불러왔어요. 물타기 정보 공유는 데이터베이스 준비가 필요해요.', 'error');
       } catch (error) {
         console.error(error);
         setSyncStatus('동기화에 실패했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.', 'error');
